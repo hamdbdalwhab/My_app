@@ -1,0 +1,498 @@
+@import "tailwindcss";
+
+/* تحميل منظومة التصميم (Tokens) من ملف Tailwind */
+@config "../../tailwind.config.ts";
+
+/* ============================================================================
+ * 1) السمة الفاتحة الأصلية (صفحات التسويق والتسجيل) تبقى كما هي
+ * ========================================================================== */
+:root {
+  --background: #f6f1e7;
+  --foreground: #1b2a23;
+  --surface: #fffdf8;
+  --surface-2: #f0e9dc;
+  --surface-3: #e7ddcb;
+  --border: #e1d6c3;
+  --border-strong: #cdbfa6;
+  --primary: #0f5132;
+  --primary-strong: #0a3b25;
+  --primary-soft: #e2efe7;
+  --primary-foreground: #fbf8ef;
+  --accent: #b8892f;
+  --accent-soft: #f4e8cd;
+  --muted: #6b746d;
+  --muted-foreground: #6b746d;
+  --danger: #b42318;
+  --danger-soft: #fde8e6;
+  --success: #067647;
+  --success-soft: #e7f5ec;
+  --ring: #0f5132;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-sans-arabic), system-ui, sans-serif;
+  /* العناوين: Tajawal — هوية جديدة أوضح وأكثر حداثة */
+  --font-display: var(--font-tajawal), "Tajawal", system-ui, sans-serif;
+  --font-quran: var(--font-quran-arabic), "Amiri", Georgia, serif;
+  /* الأرقام: Inter لمحاذاة الإحصائيات */
+  --font-numeric: var(--font-inter), "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+}
+
+/* ============================================================================
+ * 2) سمة «الفضاء العميق» — تُطبَّق فقط داخل مساحة التطبيق (.hlo-theme)
+ *    بإعادة تعريف نفس المتغيرات، تتحول كل الأدوات (bg-surface, text-foreground…)
+ *    إلى الطابع الزجاجي الداكن دون تكرار الأنماط.
+ * ========================================================================== */
+.hlo-theme {
+  color-scheme: dark;
+
+  --background: #070b14;
+  --foreground: #f9fafb;
+  --surface: rgba(17, 24, 39, 0.7);
+  --surface-2: rgba(255, 255, 255, 0.04);
+  --surface-3: rgba(255, 255, 255, 0.07);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --primary: #10b981;
+  --primary-strong: #059669;
+  --primary-soft: rgba(16, 185, 129, 0.14);
+  --primary-foreground: #04140d;
+  --accent: #f59e0b;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --muted: #9ca3af;
+  --muted-foreground: #9ca3af;
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.12);
+  /* حلقة التركيز: واضحة على الزجاج الداكن لمستخدمي لوحة المفاتيح */
+  --ring: rgba(16, 185, 129, 0.65);
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --ring: #10b981;
+
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+.hlo-theme ::selection {
+  background: rgba(16, 185, 129, 0.35);
+  color: #f9fafb;
+}
+
+/* ============================================================================
+ * 3) الزجاج الفاخر — Glass Surfaces
+ *    طبقات: تدرج شبه شفاف + blur عالٍ + حد شعري 1px + لمعة داخلية.
+ * ========================================================================== */
+.glass-surface {
+  background: linear-gradient(
+    155deg,
+    rgba(23, 32, 50, 0.78) 0%,
+    rgba(12, 18, 31, 0.66) 52%,
+    rgba(8, 13, 24, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    0 20px 40px -10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+/* لمعان علوي متحرك ببطء: يوحي بسطح زجاجي حقيقي */
+.glass-surface::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.glass-panel {
+  background: rgba(10, 16, 28, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(28px) saturate(140%);
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-inset {
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* ============================================================================
+ * 4) سحر الخلفية — Aurora / Islamic Pattern / Vignette
+ * ========================================================================== */
+.aurora-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  will-change: transform;
+  /* الحركة على transform فقط → تبقى 60fps */
+  animation: aurora-drift 28s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.aurora-blob-sky {
+  animation: aurora-drift 44s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse;
+}
+
+/* نقش هندسي إسلامي (نجمة ثمانية + دوائر متحدة المركز) بدقة عالية */
+.pattern-islamic {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1'%3E%3Cpath d='M70 8 L82 44 L118 32 L106 68 L138 70 L106 72 L118 108 L82 96 L70 132 L58 96 L22 108 L34 72 L2 70 L34 68 L22 32 L58 44 Z'/%3E%3Ccircle cx='70' cy='70' r='30'/%3E%3Ccircle cx='70' cy='70' r='16'/%3E%3Cpath d='M70 40 L100 70 L70 100 L40 70 Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 140px 140px;
+  opacity: 0.035;
+  pointer-events: none;
+}
+
+/* قوس معماري إسلامي مرسوم بالكامل بـ SVG (بدون أي صورة) */
+.hero-architecture {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='320' viewBox='0 0 520 320'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.1'%3E%3Cpath d='M20 320V170c0-40 32-72 72-72s72 32 72 72v150'/%3E%3Cpath d='M108 98c0-18-8-28-16-38-8 10-16 20-16 38'/%3E%3Cpath d='M356 320V170c0-40 32-72 72-72s72 32 72 72v150'/%3E%3Cpath d='M444 98c0-18-8-28-16-38-8 10-16 20-16 38'/%3E%3Cpath d='M188 320V196c0-42 32-76 72-76s72 34 72 76v124'/%3E%3Cpath d='M260 120c0-22-10-34-20-46-10 12-20 24-20 46'/%3E%3Ccircle cx='260' cy='46' r='3'/%3E%3C/g%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='0.7' opacity='0.8'%3E%3Cpath d='M220 320v-70a40 40 0 0 1 80 0v70'/%3E%3Cpath d='M232 320v-64a28 28 0 0 1 56 0v64'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: bottom center;
+  background-size: min(560px, 100%) auto;
+  opacity: 0.16;
+}
+
+.hero-veil {
+  background:
+    radial-gradient(
+      130% 120% at 82% 0%,
+      rgba(16, 185, 129, 0.3) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      110% 110% at 8% 100%,
+      rgba(59, 130, 246, 0.24) 0%,
+      transparent 58%
+    ),
+    radial-gradient(
+      80% 80% at 40% 40%,
+      rgba(139, 92, 246, 0.12) 0%,
+      transparent 70%
+    ),
+    linear-gradient(150deg, #0a1822 0%, #081120 45%, #070b14 100%);
+}
+
+/* ============================================================================
+ * 5) نصوص وتفاصيل
+ * ========================================================================== */
+.text-gradient-emerald {
+  background: linear-gradient(120deg, #f9fafb 10%, #6ee7b7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.text-gradient-gold {
+  background: linear-gradient(120deg, #f9fafb 10%, #fcd34d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hairline-x {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+}
+
+.magnetic-button {
+  transition:
+    transform 380ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 380ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 380ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================================
+ * 5.1) الحدود المتوهجة الدوارة — Animated Glowing Border
+ *      الزاوية خاصية مسجّلة (@property) فتُحرَّك بسلاسة داخل conic-gradient
+ *      بدون إعادة تخطيط أو تقطيع.
+ * ========================================================================== */
+@property --glow-angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes glow-angle-spin {
+  to {
+    --glow-angle: 360deg;
+  }
+}
+
+.glow-ring {
+  border-radius: 30px;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    #10b981 0deg,
+    rgba(245, 158, 11, 0.95) 62deg,
+    rgba(16, 185, 129, 0.14) 118deg,
+    rgba(255, 255, 255, 0.06) 190deg,
+    rgba(245, 158, 11, 0.85) 280deg,
+    #10b981 360deg
+  );
+  animation: glow-angle-spin 7s linear infinite;
+}
+
+/* هالة مشعة: نسخة مضببة من نفس التدرج خلف البطاقة */
+.glow-ring::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 34px;
+  background: inherit;
+  filter: blur(16px);
+  opacity: 0.5;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.glow-card {
+  position: relative;
+  z-index: 1;
+  border-radius: 28.5px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background:
+    radial-gradient(
+      130% 90% at 50% 0%,
+      rgba(16, 185, 129, 0.1) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      90% 80% at 50% 100%,
+      rgba(245, 158, 11, 0.06) 0%,
+      transparent 60%
+    ),
+    rgba(7, 11, 20, 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow:
+    0 30px 70px -30px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5.2) بطاقة الحزمة الجاهزة — Glowing Pack Card
+ *   حدّ متوهج يظهر عند التحويم فقط، مرسوم بـ conic-gradient + mask
+ *   حتى لا يغطي محتوى البطاقة ولا يزيد أبعادها.
+ * -------------------------------------------------------------------------- */
+.pack-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 0deg,
+    var(--pack-accent, #10b981) 55deg,
+    rgba(245, 158, 11, 0.75) 120deg,
+    transparent 195deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  animation: glow-angle-spin 6s linear infinite;
+  pointer-events: none;
+}
+
+.pack-glow:hover::after,
+.pack-glow:focus-within::after {
+  opacity: 1;
+}
+
+.pack-glow[data-active="true"]::after {
+  opacity: 0.75;
+}
+
+/* انعكاس ضوئي يمر عبر الزر */
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.5) 50%,
+    transparent 100%
+  );
+  transform: translateX(-160%) skewX(-14deg);
+  animation: shimmer-sweep 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-160%) skewX(-14deg);
+  }
+  55%,
+  100% {
+    transform: translateX(320%) skewX(-14deg);
+  }
+}
+
+/* ============================================================================
+ * 6) مساعدات قديمة (متوافقة مع بقية الصفحات)
+ * ========================================================================== */
+.surface-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 1px 2px rgb(27 42 35 / 0.04),
+    0 18px 40px -30px rgb(27 42 35 / 0.35);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hlo-theme ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.hlo-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.hlo-theme ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ============================================================================
+ * 7) تقليل الحركة — احترام تفضيلات النظام
+ * ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-rise {
+    animation: none;
+  }
+
+  .aurora-blob,
+  .aurora-blob-sky {
+    animation: none;
+  }
+
+  .glow-ring,
+  .pack-glow::after {
+    animation: none;
+  }
+
+  .btn-shimmer::after {
+    animation: none;
+    opacity: 0;
+  }
+}

@@ -1,0 +1,242 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  timezone     String    @default("Asia/Riyadh")
+  onboardedAt  DateTime?
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  roles         UserRole[]
+  domains       UserDomain[]
+  goals         Goal[]
+  tasks         Task[]
+  memories      Memory[]
+  auditEvents   AuditEvent[]
+  packAdoptions PackAdoption[]
+  reviews       WeeklyReview[]
+  sections      UserSection[]
+  sectionSpaces SectionSpace[]
+  sectionLogs   SectionSpaceLog[]
+
+  @@index([createdAt])
+}
+
+model Domain {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String
+  description String
+  group       String
+  order       Int
+  createdAt   DateTime @default(now())
+
+  users UserDomain[]
+  goals Goal[]
+  tasks Task[]
+
+  @@index([group, order])
+}
+
+model UserRole {
+  id        String   @id @default(cuid())
+  userId    String
+  key       String
+  name      String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([userId, isActive])
+}
+
+model UserDomain {
+  id        String   @id @default(cuid())
+  userId    String
+  domainId  String
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain Domain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, domainId])
+  @@index([userId, isActive])
+}
+
+model Goal {
+  id          String    @id @default(cuid())
+  userId      String
+  domainId    String?
+  title       String
+  description String?
+  status      String    @default("active")
+  priority    String    @default("medium")
+  targetDate  DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  domain   Domain?  @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  tasks    Task[]
+  memories Memory[]
+
+  @@index([userId, status])
+  @@index([userId, createdAt])
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  userId      String
+  goalId      String?
+  domainId    String?
+  title       String
+  notes       String?
+  status      String    @default("todo")
+  priority    String    @default("medium")
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal     Goal?    @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  domain   Domain?  @relation(fields: [domainId], references: [id], onDelete: SetNull)
+  memories Memory[]
+
+  @@index([userId, status, dueDate])
+  @@index([userId, createdAt])
+}
+
+model Memory {
+  id         String   @id @default(cuid())
+  userId     String
+  goalId     String?
+  taskId     String?
+  type       String
+  title      String
+  body       String?
+  occurredAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  goal Goal? @relation(fields: [goalId], references: [id], onDelete: SetNull)
+  task Task? @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([userId, type])
+}
+
+/// حزمة جاهزة فعّلها المستخدم — تُحفظ في حسابه لا في متصفحه.
+model PackAdoption {
+  id        String   @id @default(cuid())
+  userId    String
+  packKey   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, packKey])
+  @@index([userId, createdAt])
+}
+
+/// مراجعة أسبوعية واحدة لكل مستخدم لكل أسبوع (تبدأ الاثنين).
+model WeeklyReview {
+  id        String   @id @default(cuid())
+  userId    String
+  weekStart DateTime
+  wins      String?
+  drains    String?
+  nextStep  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, weekStart])
+  @@index([userId, weekStart])
+}
+
+/// قسم حياة بدأ المستخدم بتجهيزه — يمنع إعادة نسخ المساحات الجاهزة بعد حذفها.
+model UserSection {
+  id         String   @id @default(cuid())
+  userId     String
+  sectionKey String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sectionKey])
+  @@index([userId])
+}
+
+/// مساحة داخل قسم: عادة، عبادة، عدّاد، أو مساحة حرة قابلة للتعديل.
+model SectionSpace {
+  id          String   @id @default(cuid())
+  userId      String
+  sectionKey  String
+  title       String
+  description String?
+  kind        String   @default("check")
+  frequency   String   @default("daily")
+  targetValue Int      @default(1)
+  unit        String?
+  timeOfDay   String?
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs SectionSpaceLog[]
+
+  @@index([userId, sectionKey, order])
+}
+
+/// تسجيل إنجاز مساحة في يوم محلي (YYYY-MM-DD) — يقبل قيمًا للعدّادات.
+model SectionSpaceLog {
+  id        String   @id @default(cuid())
+  userId    String
+  spaceId   String
+  dateKey   String
+  value     Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  space SectionSpace @relation(fields: [spaceId], references: [id], onDelete: Cascade)
+
+  @@unique([spaceId, dateKey])
+  @@index([userId, dateKey])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String?
+  entityId   String?
+  actorKey   String?
+  ipHash     String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([actorKey, action, createdAt])
+}
