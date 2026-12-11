@@ -1,20 +1,50 @@
 import { useRouter } from "expo-router";
 import { Layers, Sparkles } from "lucide-react-native";
+import { useMemo } from "react";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { DOMAINS } from "@/constants/domains";
+import { DOMAINS, type DomainKey } from "@/constants/domains";
 import { colors } from "@/constants/theme";
+import { toDateKey } from "@/lib/date";
+import { buildDomainProgressMap } from "@/lib/practices";
 import { useLifeOSStore } from "@/store/life-store";
 import { AppText } from "@/components/ui/app-text";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Screen } from "@/components/layout/screen";
 import { ScreenHeader } from "@/components/layout/screen-header";
 import { DomainCard } from "@/components/spaces/domain-card";
+import type { DomainScore } from "@/types/life";
 
 export default function SpacesScreen() {
   const router = useRouter();
   const domains = useLifeOSStore((state) => state.domains);
+  const practiceEntries = useLifeOSStore((state) => state.practiceEntries);
+  const manualLogs = useLifeOSStore((state) => state.manualLogs);
+  const progressByDomain = useMemo(
+    () =>
+      buildDomainProgressMap(
+        practiceEntries,
+        toDateKey(new Date()),
+        manualLogs,
+      ),
+    [manualLogs, practiceEntries],
+  );
+  const computedDomains = useMemo(
+    () =>
+      Object.fromEntries(
+        DOMAINS.map((domain) => [
+          domain.key,
+          {
+            ...domains[domain.key],
+            score: progressByDomain[domain.key].score,
+            completed: progressByDomain[domain.key].completed,
+            total: progressByDomain[domain.key].total,
+          },
+        ]),
+      ) as Record<DomainKey, DomainScore>,
+    [domains, progressByDomain],
+  );
 
   return (
     <Screen
@@ -85,7 +115,7 @@ export default function SpacesScreen() {
           >
             <DomainCard
               domain={domain}
-              score={domains[domain.key]}
+              score={computedDomains[domain.key]}
               onPress={() => router.push(`/spaces/${domain.key}`)}
             />
           </Animated.View>

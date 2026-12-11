@@ -104,6 +104,10 @@ export default function RootLayout() {
               name="spaces/[domain]"
               options={{ animation: "slide_from_right" }}
             />
+            <Stack.Screen
+              name="heatmaps"
+              options={{ animation: "slide_from_right" }}
+            />
           </Stack>
         </ThemeProvider>
       </SafeAreaProvider>

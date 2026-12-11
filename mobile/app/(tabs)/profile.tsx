@@ -7,8 +7,10 @@ import {
   Info,
   Moon,
   ShieldCheck,
+  Trash2,
   type LucideIcon,
 } from "lucide-react-native";
+import { useState } from "react";
 import { Alert, Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -16,8 +18,10 @@ import { colors } from "@/constants/theme";
 import { useLifeOSStore } from "@/store/life-store";
 import { Screen } from "@/components/layout/screen";
 import { ScreenHeader } from "@/components/layout/screen-header";
+import { AchievementsCard } from "@/components/achievements/achievements-card";
 import { AppText } from "@/components/ui/app-text";
 import { GlassCard } from "@/components/ui/glass-card";
+import { Sheet } from "@/components/ui/sheet";
 
 const SETTINGS: ReadonlyArray<{
   icon: LucideIcon;
@@ -33,9 +37,20 @@ const SETTINGS: ReadonlyArray<{
 
 export default function ProfileScreen() {
   const domains = useLifeOSStore((state) => state.domains);
+  const resetToEmpty = useLifeOSStore((state) => state.resetToEmpty);
+  const [resetVisible, setResetVisible] = useState(false);
 
   const showSoon = (label: string) => {
     Alert.alert(label, "هذه المساحة ستُفعّل في مرحلة قادمة من الرحلة.");
+  };
+
+  const confirmReset = () => {
+    setResetVisible(true);
+  };
+
+  const handleReset = () => {
+    resetToEmpty();
+    setResetVisible(false);
   };
 
   return (
@@ -134,7 +149,48 @@ export default function ProfileScreen() {
         </GlassCard>
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(180).duration(520)}>
+      <Animated.View entering={FadeInDown.delay(150).duration(520)}>
+        <AchievementsCard />
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(220).duration(520)}>
+        <GlassCard
+          className="mb-5"
+          contentClassName="p-4"
+          glowColor={colors.rose}
+          intensity={22}
+        >
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 items-start">
+              <AppText variant="micro" color={colors.rose}>
+                مساحة البيانات
+              </AppText>
+              <AppText variant="heading" className="mt-0.5">
+                ابدأ من جديد
+              </AppText>
+              <AppText
+                variant="caption"
+                color={colors.muted}
+                className="mt-1 leading-5"
+              >
+                امسح البيانات التجريبية أو القديمة وابدأ نظامك الحقيقي من صفحة
+                بيضاء.
+              </AppText>
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="مسح كل البيانات"
+              onPress={confirmReset}
+              className="h-11 w-11 items-center justify-center rounded-2xl border border-rose-400/20 bg-rose-400/10"
+              style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+            >
+              <Trash2 size={18} color={colors.rose} />
+            </Pressable>
+          </View>
+        </GlassCard>
+      </Animated.View>
+
+      <Animated.View entering={FadeInDown.delay(260).duration(520)}>
         <GlassCard
           contentClassName="p-2"
           glowColor={colors.purple}
@@ -182,6 +238,49 @@ export default function ProfileScreen() {
           الإصدار المؤسس • 0.1.0
         </AppText>
       </View>
+
+      <Sheet
+        visible={resetVisible}
+        onClose={() => setResetVisible(false)}
+        title="بدء صفحة جديدة"
+        subtitle="قرار لا رجعة فيه، خذه بوعي"
+        accentColor={colors.rose}
+      >
+        <AppText
+          variant="caption"
+          color={colors.muted}
+          className="leading-6"
+        >
+          سيتم حذف كل التسجيلات والمهام والمواعيد والأهداف من هذا الجهاز. ستعود
+          إلى صفحة بيضاء، لكنك ستبدأ نظامك الحقيقي بلا بيانات تجريبية. لا يمكن
+          التراجع عن هذه الخطوة.
+        </AppText>
+
+        <View className="mt-1 gap-2.5">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="تأكيد مسح كل البيانات"
+            onPress={handleReset}
+            className="items-center rounded-2xl border border-rose-400/25 bg-rose-400/15 py-3.5"
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+          >
+            <AppText variant="bodySemiBold" color={colors.rose}>
+              امسح بياناتي وابدأ من جديد
+            </AppText>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="إلغاء مسح البيانات"
+            onPress={() => setResetVisible(false)}
+            className="items-center rounded-2xl border border-white/[0.07] bg-white/[0.025] py-3.5"
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+          >
+            <AppText variant="bodyMedium" color={colors.muted}>
+              احتفظ ببياناتي
+            </AppText>
+          </Pressable>
+        </View>
+      </Sheet>
     </Screen>
   );
 }

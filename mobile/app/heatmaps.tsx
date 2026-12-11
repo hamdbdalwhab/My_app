@@ -1,4 +1,11 @@
-import { Calendar, Flame, Grid, Layers } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import {
+  Calendar,
+  ChevronRight,
+  Flame,
+  Grid,
+  Layers,
+} from "lucide-react-native";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
@@ -32,14 +39,28 @@ const GUIDE_ROWS = [
 ] as const;
 
 export default function HeatmapsScreen() {
+  const router = useRouter();
+
+  const goBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/");
+    }
+  };
+
   return (
     <Screen
+      withTabBar={false}
       header={
         <ScreenHeader
           eyebrow="حياة • ذاكرة الاستمرارية"
           title="الخرائط"
           subtitle="نبضك عبر الزمن، مجمّعًا في مصفوفة واحدة من ستة مجالات."
           accentColor={colors.emerald}
+          actionIcon={ChevronRight}
+          actionLabel="رجوع"
+          onAction={goBack}
         />
       }
     >

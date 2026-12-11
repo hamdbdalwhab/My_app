@@ -4,7 +4,7 @@ import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import {
-  Calendar,
+  CalendarClock,
   LayoutDashboard,
   LayoutGrid,
   User,
@@ -31,7 +31,7 @@ type TabMeta = {
 const TAB_META: Record<string, TabMeta> = {
   index: { label: "الديوان", icon: LayoutDashboard },
   spaces: { label: "المساحات", icon: LayoutGrid },
-  heatmaps: { label: "الخرائط", icon: Calendar },
+  plan: { label: "المخطط", icon: CalendarClock },
   profile: { label: "الملف", icon: User },
 };
 
@@ -151,7 +151,7 @@ export function GlassTabBar({ state, navigateToTab }: BottomTabBarProps) {
           {renderTab("index")}
           {renderTab("spaces")}
           <MagicOrb onPress={() => router.push("/magic")} />
-          {renderTab("heatmaps")}
+          {renderTab("plan")}
           {renderTab("profile")}
         </View>
       </View>

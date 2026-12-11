@@ -1,5 +1,7 @@
+import { useRouter } from "expo-router";
+import { ChevronLeft } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import { colors } from "@/constants/theme";
@@ -10,6 +12,7 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { GlobalHeatmap } from "@/components/diwan/global-heatmap";
 
 export function GlobalHeatmapCard() {
+  const router = useRouter();
   const activityByDate = useLifeOSStore((state) => state.activityByDate);
   const [endDate] = useState(() => new Date());
   const stats = useMemo(
@@ -34,11 +37,18 @@ export function GlobalHeatmapCard() {
               الخريطة الحياتية
             </AppText>
           </View>
-          <View className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">
-            <AppText variant="micro" color={colors.muted}>
-              16 أسبوعًا
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="عرض تفاصيل الخريطة"
+            onPress={() => router.push("/heatmaps")}
+            className="flex-row items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1"
+            style={({ pressed }) => ({ opacity: pressed ? 0.65 : 1 })}
+          >
+            <AppText variant="micro" color={colors.emeraldLight}>
+              التفاصيل
             </AppText>
-          </View>
+            <ChevronLeft size={11} color={colors.emeraldLight} />
+          </Pressable>
         </View>
 
         <AppText variant="caption" className="mt-1">

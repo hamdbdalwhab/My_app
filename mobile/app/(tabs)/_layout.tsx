@@ -15,7 +15,7 @@ export default function TabLayout() {
     >
       <Tabs.Screen name="index" options={{ title: "الديوان" }} />
       <Tabs.Screen name="spaces" options={{ title: "المساحات" }} />
-      <Tabs.Screen name="heatmaps" options={{ title: "الخرائط" }} />
+      <Tabs.Screen name="plan" options={{ title: "المخطط" }} />
       <Tabs.Screen name="profile" options={{ title: "الملف" }} />
     </Tabs>
   );
