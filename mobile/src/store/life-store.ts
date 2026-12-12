@@ -623,7 +623,7 @@ export const useLifeOSStore = create<LifeOSState>()(
     {
       name: "human-life-os-mobile",
       storage: createJSONStorage(() => AsyncStorage),
-      version: 3,
+      version: 4,
       partialize: (state) => ({
         domains: state.domains,
         activityByDate: state.activityByDate,
@@ -662,8 +662,17 @@ export const useLifeOSStore = create<LifeOSState>()(
           } as unknown as LifeOSState;
         }
 
+        const empty = createEmptyState();
+        const domains = Object.fromEntries(
+          DOMAIN_KEYS.map((key) => [
+            key,
+            state.domains?.[key] ?? empty.domains[key],
+          ]),
+        ) as LifeOSState["domains"];
+
         return {
           ...state,
+          domains,
           practiceEntries,
           tasks,
           appointments: state.appointments ?? [],

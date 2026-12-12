@@ -18,6 +18,7 @@ import { DOMAIN_BY_KEY, DOMAINS, type DomainKey } from "@/constants/domains";
 import { getDomainPractices } from "@/constants/practices";
 import { colors } from "@/constants/theme";
 import { toDateKey } from "@/lib/date";
+import { formatPercent } from "@/lib/format";
 import {
   calculateDomainDayScore,
   getPracticeEntryKey,
@@ -183,9 +184,9 @@ export default function MagicScreen() {
                 accessibilityLabel={`اختيار ${item.label}`}
                 accessibilityState={{ selected }}
                 onPress={() => setSelectedDomain(item.key)}
-                className="flex-row items-center gap-2 rounded-2xl border px-3 py-2.5"
+                className="flex-row items-center justify-center gap-1 rounded-2xl border px-1.5 py-2.5"
                 style={{
-                  width: "48.5%",
+                  width: "31.8%",
                   borderColor: selected ? item.color : "rgba(255,255,255,0.06)",
                   backgroundColor: selected
                     ? item.softColor
@@ -193,13 +194,13 @@ export default function MagicScreen() {
                 }}
               >
                 <ItemIcon
-                  size={15}
+                  size={12}
                   color={selected ? item.color : colors.faint}
                 />
                 <AppText
                   variant="bodyMedium"
                   color={selected ? item.color : colors.muted}
-                  style={{ fontSize: 13 }}
+                  style={{ fontSize: 9.5 }}
                 >
                   {item.label}
                 </AppText>
@@ -224,7 +225,7 @@ export default function MagicScreen() {
             </AppText>
           </View>
           <AppText variant="micro" color={colors.faint}>
-            النبض {progress.score}%
+            النبض {formatPercent(progress.score)}
           </AppText>
         </View>
 

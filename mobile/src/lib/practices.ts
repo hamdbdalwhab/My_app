@@ -145,22 +145,30 @@ export function calculateDomainDayScore(
     const entry = entries[getPracticeEntryKey(date, practice.id)];
     const progress = practiceProgressValue(practice, entry);
     const complete = isPracticeComplete(practice, entry);
+    // Every practice gets the same ceiling, so "1 of 3 essentials" reads as
+    // roughly one third instead of being diluted by a single large target.
+    const ratio =
+      practice.target > 0 ? Math.min(1, progress / practice.target) : 0;
 
-    if (entry && (entry.value > 0 || entry.status)) {
+    if (
+      entry &&
+      (entry.value > 0 ||
+        (entry.status !== undefined && entry.status !== "missed"))
+    ) {
       hasEntries = true;
     }
 
     if (practice.required) {
       requiredTotal += 1;
-      requiredProgress += progress;
-      requiredWeight += practice.target;
+      requiredProgress += ratio;
+      requiredWeight += 1;
       if (complete) {
         requiredCompleted += 1;
       }
     } else {
       optionalTotal += 1;
-      optionalProgress += progress;
-      optionalWeight += practice.target;
+      optionalProgress += ratio;
+      optionalWeight += 1;
       if (complete) {
         optionalCompleted += 1;
       }

@@ -11,10 +11,12 @@ import {
   type LucideIcon,
 } from "lucide-react-native";
 import { useState } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
+import { DOMAINS } from "@/constants/domains";
 import { colors } from "@/constants/theme";
+import { notify } from "@/lib/confirm";
 import { useLifeOSStore } from "@/store/life-store";
 import { Screen } from "@/components/layout/screen";
 import { ScreenHeader } from "@/components/layout/screen-header";
@@ -41,7 +43,7 @@ export default function ProfileScreen() {
   const [resetVisible, setResetVisible] = useState(false);
 
   const showSoon = (label: string) => {
-    Alert.alert(label, "هذه المساحة ستُفعّل في مرحلة قادمة من الرحلة.");
+    notify(label, "هذه المساحة ستُفعّل في مرحلة قادمة من الرحلة.");
   };
 
   const confirmReset = () => {
@@ -99,7 +101,7 @@ export default function ProfileScreen() {
           </View>
 
           <View className="mt-5 flex-row items-stretch border-t border-white/5 pt-4">
-            <ProfileStat label="مجالات" value="6" />
+            <ProfileStat label="مجالات" value={`${DOMAINS.length}`} />
             <View className="w-px bg-white/5" />
             <ProfileStat
               label="نبض اليوم"
@@ -107,7 +109,7 @@ export default function ProfileScreen() {
                 Object.values(domains).reduce(
                   (sum, domain) => sum + domain.score,
                   0,
-                ) / 6,
+                ) / DOMAINS.length,
               )}%`}
             />
             <View className="w-px bg-white/5" />

@@ -109,6 +109,22 @@ function sumPracticeValues(entries: PracticeEntries, ids: string[]): number {
   }, 0);
 }
 
+function countDaysWithPractices(
+  entries: PracticeEntries,
+  ids: string[],
+): number {
+  const dates = new Set<string>();
+
+  for (const [key, entry] of Object.entries(entries)) {
+    const matches = ids.some((id) => key.endsWith(`:${id}`));
+    if (matches && (entry.value > 0 || entry.status)) {
+      dates.add(key.slice(0, 10));
+    }
+  }
+
+  return dates.size;
+}
+
 export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
   {
     id: "first-step",
@@ -199,6 +215,44 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = [
           goal.status === "done" ||
           getGoalProgress(goal, entries, tasks).complete,
       ).length,
+  },
+  {
+    id: "mind-7",
+    title: "رفق بالنفس",
+    description: "سبعة أيام من الوقفة الداخلية والتدوين.",
+    target: 7,
+    unit: "يوم",
+    accent: "#EC4899",
+    iconKey: "heart",
+    getValue: ({ entries }) =>
+      countDaysWithPractices(entries, ["md-checkin", "md-journal"]),
+  },
+  {
+    id: "create-10",
+    title: "صانع",
+    description: "عشرة أعمال خرجت من فكرة إلى واقع.",
+    target: 10,
+    unit: "عمل",
+    accent: "#F97316",
+    iconKey: "spark",
+    getValue: ({ entries }) => sumPracticeValues(entries, ["cr-make"]),
+  },
+  {
+    id: "impact-20",
+    title: "يد الخير",
+    description: "عشرون عملًا في خدمة الناس والمجتمع.",
+    target: 20,
+    unit: "عمل",
+    accent: "#84CC16",
+    iconKey: "star",
+    getValue: ({ entries }) =>
+      sumPracticeValues(entries, [
+        "im-serve",
+        "im-give",
+        "im-teach",
+        "im-volunteer",
+        "im-community",
+      ]),
   },
   {
     id: "active-30",

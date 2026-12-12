@@ -49,20 +49,20 @@ export function DomainPicker({
             accessibilityLabel={domain.label}
             accessibilityState={{ selected }}
             onPress={() => onChange(domain.key)}
-            className="flex-row items-center gap-1.5 rounded-xl border px-2.5 py-2"
+            className="flex-row items-center justify-center gap-1 rounded-xl border px-1.5 py-2"
             style={{
-              width: "48.5%",
+              width: "31.8%",
               borderColor: selected ? domain.color : "rgba(255,255,255,0.07)",
               backgroundColor: selected
                 ? domain.softColor
                 : "rgba(255,255,255,0.022)",
             }}
           >
-            <Icon size={13} color={selected ? domain.color : colors.faint} />
+            <Icon size={12} color={selected ? domain.color : colors.faint} />
             <AppText
               variant="micro"
               color={selected ? domain.color : colors.muted}
-              style={{ fontSize: 9.5 }}
+              style={{ fontSize: 9 }}
             >
               {domain.label}
             </AppText>

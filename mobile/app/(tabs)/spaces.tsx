@@ -4,7 +4,12 @@ import { useMemo } from "react";
 import { View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
-import { DOMAINS, type DomainKey } from "@/constants/domains";
+import {
+  CORE_DOMAINS,
+  DOMAINS,
+  EXPANSION_DOMAINS,
+  type DomainKey,
+} from "@/constants/domains";
 import { colors } from "@/constants/theme";
 import { toDateKey } from "@/lib/date";
 import { buildDomainProgressMap } from "@/lib/practices";
@@ -52,7 +57,7 @@ export default function SpacesScreen() {
         <ScreenHeader
           eyebrow="حياة • ميكرو-تطبيقاتك"
           title="المساحات"
-          subtitle="ست مساحات مستقلة، كل واحدة بمحركها ونبضها، ثم يجمعها الديوان."
+          subtitle={`${DOMAINS.length} مساحات مستقلة، كل واحدة بمحركها ونبضها، ثم يجمعها الديوان.`}
           accentColor={colors.sky}
           actionIcon={Sparkles}
           actionLabel="فتح الإضافة السريعة"
@@ -100,14 +105,14 @@ export default function SpacesScreen() {
       </Animated.View>
 
       <View className="mb-3 flex-row items-center justify-between">
-        <AppText variant="heading">مجالاتك</AppText>
+        <AppText variant="heading">الأبعاد الأساسية</AppText>
         <AppText variant="micro" color={colors.faint}>
-          6 مساحات
+          {CORE_DOMAINS.length} مساحات
         </AppText>
       </View>
 
       <View className="flex-row flex-wrap justify-between">
-        {DOMAINS.map((domain, index) => (
+        {CORE_DOMAINS.map((domain, index) => (
           <Animated.View
             key={domain.key}
             entering={FadeInDown.delay(80 + index * 55).duration(480)}
@@ -121,6 +126,54 @@ export default function SpacesScreen() {
           </Animated.View>
         ))}
       </View>
+
+      <Animated.View entering={FadeInDown.delay(420).duration(480)}>
+        <View className="mt-2 flex-row items-center justify-between">
+          <View className="items-start">
+            <AppText variant="heading">مساحات التوسع</AppText>
+            <AppText variant="micro" color={colors.faint} className="mt-0.5">
+              ثلاثة أبعاد تحوّل الحياة من نجاة إلى صدى
+            </AppText>
+          </View>
+          <View className="rounded-full border border-pink-400/15 bg-pink-400/[0.06] px-2.5 py-1">
+            <AppText variant="micro" color="#F9A8D4" style={{ fontSize: 8.5 }}>
+              جديدة
+            </AppText>
+          </View>
+        </View>
+
+        <View className="mt-3 flex-row flex-wrap justify-between">
+          {EXPANSION_DOMAINS.map((domain) => (
+            <View
+              key={domain.key}
+              style={{ width: "48.5%" }}
+            >
+              <DomainCard
+                domain={domain}
+                score={computedDomains[domain.key]}
+                onPress={() => router.push(`/spaces/${domain.key}`)}
+              />
+            </View>
+          ))}
+        </View>
+
+        <GlassCard
+          className="mb-5"
+          contentClassName="p-4"
+          glowColor="#EC4899"
+          intensity={20}
+        >
+          <View className="flex-row items-center gap-2">
+            <View className="h-7 w-7 items-center justify-center rounded-xl bg-pink-400/10">
+              <Sparkles size={14} color="#F9A8D4" />
+            </View>
+            <AppText variant="micro" color={colors.muted} className="flex-1 leading-5">
+              النفس والإبداع والأثر ليست مجالات إضافية فقط؛ إنها المساحات التي
+              تمنع بقية حياتك من أن تصبح آلة إنتاج فقط.
+            </AppText>
+          </View>
+        </GlassCard>
+      </Animated.View>
     </Screen>
   );
 }

@@ -56,11 +56,11 @@ export function GlobalHeatmapCard() {
         </AppText>
 
         <View className="mt-4 flex-row items-stretch justify-between rounded-2xl border border-white/5 bg-white/[0.025] px-2 py-3">
-          <HeatStat label="أيام نشطة" value={`${stats.activeDays}`} />
+          <HeatStat label="أيام النشاط" value={`${stats.activeDays}`} />
           <View className="w-px bg-white/5" />
           <HeatStat label="متوسط النبض" value={`${stats.averageScore}%`} />
           <View className="w-px bg-white/5" />
-          <HeatStat label="أفضل يوم" value={`${stats.bestDay}%`} />
+          <HeatStat label="أفضل نبض" value={`${stats.bestDay}%`} />
         </View>
 
         <View className="mt-4">

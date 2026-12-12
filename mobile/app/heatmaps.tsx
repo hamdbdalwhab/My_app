@@ -32,8 +32,8 @@ const GUIDE_ROWS = [
   },
   {
     icon: Layers,
-    title: "المجموع = ستة مجالات",
-    body: "الخريطة العامة تجمع نبض المجالات الستة، دون أن تلغي خصوصية أي منها.",
+    title: "المجموع = كل المجالات",
+    body: `الخريطة العامة تجمع نبض ${DOMAINS.length} مجالات، دون أن تلغي خصوصية أي منها.`,
     color: colors.sky,
   },
 ] as const;
@@ -56,7 +56,7 @@ export default function HeatmapsScreen() {
         <ScreenHeader
           eyebrow="حياة • ذاكرة الاستمرارية"
           title="الخرائط"
-          subtitle="نبضك عبر الزمن، مجمّعًا في مصفوفة واحدة من ستة مجالات."
+          subtitle={`نبضك عبر الزمن، مجمّعًا في مصفوفة واحدة من ${DOMAINS.length} مجالات.`}
           accentColor={colors.emerald}
           actionIcon={ChevronRight}
           actionLabel="رجوع"

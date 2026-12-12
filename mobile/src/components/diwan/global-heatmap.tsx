@@ -153,10 +153,14 @@ export function GlobalHeatmap({
                           backgroundColor: cellColor,
                           opacity: day.isFuture ? 0.38 : pressed ? 0.7 : 1,
                           transform: [{ scale: pressed ? 0.88 : 1 }],
-                          borderWidth: selected ? 1.5 : 0,
+                          borderWidth: selected
+                            ? 1.5
+                            : day.hasData || day.isFuture
+                              ? 0
+                              : StyleSheet.hairlineWidth,
                           borderColor: selected
                             ? "rgba(255, 255, 255, 0.86)"
-                            : "transparent",
+                            : "rgba(255, 255, 255, 0.045)",
                           shadowOpacity: shouldGlow ? 0.55 : 0,
                           shadowRadius: shouldGlow ? cellSize * 0.32 : 0,
                           elevation: shouldGlow ? 3 : 0,

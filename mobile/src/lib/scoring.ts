@@ -3,7 +3,7 @@ import { getLastNDays, toDateKey } from "@/lib/date";
 import type { DayActivity, DomainScore } from "@/types/life";
 
 export const HEATMAP_COLORS = {
-  empty: "#111827",
+  empty: "#1A2436",
   level1: "#064E3B",
   level2: "#047857",
   level3: "#059669",

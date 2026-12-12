@@ -21,7 +21,7 @@ export function BalanceRadarCard({ scores }: BalanceRadarCardProps) {
       <View className="flex-row items-start justify-between">
         <View className="items-start">
           <AppText variant="micro" color={colors.sky}>
-            ستة أبعاد، حياة واحدة
+            أبعاد متصلة، حياة واحدة
           </AppText>
           <AppText variant="heading" className="mt-1">
             رادار التوازن
@@ -29,7 +29,7 @@ export function BalanceRadarCard({ scores }: BalanceRadarCardProps) {
         </View>
         <View className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1">
           <AppText variant="micro" color={colors.muted}>
-            6 مجالات
+            {DOMAINS.length} مجالات
           </AppText>
         </View>
       </View>
@@ -46,19 +46,19 @@ export function BalanceRadarCard({ scores }: BalanceRadarCardProps) {
         {DOMAINS.map((domain) => (
           <View
             key={domain.key}
-            className="flex-row items-center justify-between rounded-2xl border border-white/5 bg-white/[0.035] px-2.5 py-2"
-            style={{ width: "48.5%" }}
+            className="flex-row items-center justify-between rounded-2xl border border-white/5 bg-white/[0.035] px-2 py-2"
+            style={{ width: "31.5%" }}
           >
             <View className="flex-row items-center gap-1.5">
               <View
                 className="h-2 w-2 rounded-full"
                 style={{ backgroundColor: domain.color }}
               />
-              <AppText variant="micro" color={colors.muted}>
+              <AppText variant="micro" color={colors.muted} style={{ fontSize: 8 }}>
                 {domain.shortLabel}
               </AppText>
             </View>
-            <AppText variant="micro" color={domain.color}>
+            <AppText variant="micro" color={domain.color} style={{ fontSize: 8 }}>
               {scores[domain.key]}%
             </AppText>
           </View>

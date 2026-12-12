@@ -59,13 +59,13 @@ function polygonFor(
 
 export function BalanceRadar({ scores }: BalanceRadarProps) {
   const { width } = useWindowDimensions();
-  const chartWidth = Math.min(Math.max(width - 88, 236), 318);
-  const chartHeight = chartWidth + 40;
+  const chartWidth = Math.min(Math.max(width - 62, 250), 346);
+  const chartHeight = chartWidth + 26;
   const centerX = chartWidth / 2;
   const centerY = chartHeight / 2;
-  const radius = chartWidth * 0.29;
-  const labelRadius = radius + chartWidth * 0.135;
-  const labelWidth = 78;
+  const radius = chartWidth * 0.265;
+  const labelRadius = radius + chartWidth * 0.118;
+  const labelWidth = 56;
   const values = useMemo(
     () => DOMAINS.map((domain) => scores[domain.key] ?? 0),
     [scores],
@@ -85,7 +85,7 @@ export function BalanceRadar({ scores }: BalanceRadarProps) {
           0,
           Math.min(chartWidth - labelWidth, point.x - labelWidth / 2),
         );
-        const top = Math.max(0, point.y - 19);
+        const top = Math.max(0, point.y - 17);
 
         return { domain, left, top, width: labelWidth };
       }),
@@ -95,7 +95,7 @@ export function BalanceRadar({ scores }: BalanceRadarProps) {
   return (
     <View
       accessible
-      accessibilityLabel="رادار التوازن بين مجالات الحياة الستة"
+      accessibilityLabel={`رادار التوازن بين ${DOMAINS.length} مجالات في الحياة`}
       style={{
         width: chartWidth,
         height: chartHeight,
@@ -225,14 +225,14 @@ export function BalanceRadar({ scores }: BalanceRadarProps) {
           <AppText
             variant="micro"
             color={domain.color}
-            style={{ textAlign: "center", fontSize: 11, lineHeight: 15 }}
+            style={{ textAlign: "center", fontSize: 9.5, lineHeight: 12 }}
           >
             {domain.shortLabel}
           </AppText>
           <AppText
             variant="micro"
             color={colors.muted}
-            style={{ textAlign: "center", fontSize: 10, lineHeight: 14 }}
+            style={{ textAlign: "center", fontSize: 8.5, lineHeight: 12 }}
           >
             {scores[domain.key]}%
           </AppText>

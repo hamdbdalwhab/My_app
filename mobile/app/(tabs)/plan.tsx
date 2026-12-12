@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import {
   Calendar,
   CalendarClock,
+  CalendarDays,
   Check,
   ChevronLeft,
   Clock,
@@ -11,7 +12,7 @@ import {
   Trash2,
 } from "lucide-react-native";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Alert, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Animated, { FadeInDown } from "react-native-reanimated";
 
 import {
@@ -21,11 +22,13 @@ import {
   type DomainKey,
 } from "@/constants/domains";
 import { colors } from "@/constants/theme";
+import { confirmDestructive } from "@/lib/confirm";
 import {
   addDays,
   formatArabicDate,
   formatArabicShortDate,
   fromDateKey,
+  getWeekDates,
   toDateKey,
 } from "@/lib/date";
 import { getGoalProgress } from "@/lib/goals";
@@ -40,13 +43,16 @@ import { AppointmentForm } from "@/components/planner/appointment-form";
 import { AppointmentRow } from "@/components/planner/appointment-row";
 import { GoalCard } from "@/components/goals/goal-card";
 import { GoalForm } from "@/components/goals/goal-form";
+import { ScoreRing } from "@/components/diwan/score-ring";
 import { TaskForm } from "@/components/planner/task-form";
 import { TaskRow } from "@/components/planner/task-row";
+import { WeekBoard } from "@/components/planner/week-board";
 
-type PlanTab = "today" | "upcoming" | "goals";
+type PlanTab = "today" | "week" | "upcoming" | "goals";
 
 const TABS = [
   { key: "today", label: "اليوم", icon: Calendar },
+  { key: "week", label: "الأسبوع", icon: CalendarDays },
   { key: "upcoming", label: "القادم", icon: Clock },
   { key: "goals", label: "الأهداف", icon: Target },
 ] as const;
@@ -64,6 +70,8 @@ export default function PlanScreen() {
   const [goalFormVisible, setGoalFormVisible] = useState(false);
   const [formDomain, setFormDomain] = useState<DomainKey>("spirituality");
   const [goalDomain, setGoalDomain] = useState<DomainKey>("spirituality");
+  const [formDate, setFormDate] = useState(today);
+  const [weekDate, setWeekDate] = useState(today);
 
   const tasks = useLifeOSStore((state) => state.tasks);
   const appointments = useLifeOSStore((state) => state.appointments);
@@ -98,6 +106,7 @@ export default function PlanScreen() {
       setFormDomain(queryDomain);
       setGoalDomain(queryDomain);
     }
+    setFormDate(today);
 
     if (queryNew === "task") {
       setTaskFormVisible(true);
@@ -163,29 +172,65 @@ export default function PlanScreen() {
     [goals],
   );
 
+  const weekLoad = useMemo(() => {
+    const dates = new Set(
+      getWeekDates(fromDateKey(weekDate)).map((date) => toDateKey(date)),
+    );
+    return DOMAINS.map((domain) => {
+      const count =
+        tasks.filter(
+          (task) => task.domain === domain.key && dates.has(task.dueDate),
+        ).length +
+        appointments.filter(
+          (appointment) =>
+            appointment.domain === domain.key && dates.has(appointment.date),
+        ).length;
+      return { domain, count };
+    })
+      .filter((item) => item.count > 0)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+  }, [appointments, tasks, weekDate]);
+
+  const weekLoadMax = Math.max(1, ...weekLoad.map((item) => item.count));
+
+  const openTaskForm = (date = today) => {
+    setFormDate(date);
+    setTaskFormVisible(true);
+  };
+
+  const openAppointmentForm = (date = today) => {
+    setFormDate(date);
+    setAppointmentFormVisible(true);
+  };
+
+  const taskCompletion =
+    todayTasks.length > 0
+      ? Math.round((doneTasks / todayTasks.length) * 100)
+      : 0;
+
   const promptDeleteTask = (taskId: string, title: string) => {
-    Alert.alert("حذف المهمة", `هل تريد حذف «${title}»؟`, [
-      { text: "إلغاء", style: "cancel" },
-      { text: "حذف", style: "destructive", onPress: () => deleteTask(taskId) },
-    ]);
+    confirmDestructive({
+      title: "حذف المهمة",
+      message: `هل تريد حذف «${title}»؟`,
+      onConfirm: () => deleteTask(taskId),
+    });
   };
 
   const promptDeleteAppointment = (appointmentId: string, title: string) => {
-    Alert.alert("حذف الموعد", `هل تريد حذف «${title}»؟`, [
-      { text: "إلغاء", style: "cancel" },
-      {
-        text: "حذف",
-        style: "destructive",
-        onPress: () => deleteAppointment(appointmentId),
-      },
-    ]);
+    confirmDestructive({
+      title: "حذف الموعد",
+      message: `هل تريد حذف «${title}»؟`,
+      onConfirm: () => deleteAppointment(appointmentId),
+    });
   };
 
   const promptDeleteGoal = (goalId: string, title: string) => {
-    Alert.alert("حذف الهدف", `هل تريد حذف هدف «${title}»؟`, [
-      { text: "إلغاء", style: "cancel" },
-      { text: "حذف", style: "destructive", onPress: () => deleteGoal(goalId) },
-    ]);
+    confirmDestructive({
+      title: "حذف الهدف",
+      message: `هل تريد حذف هدف «${title}»؟`,
+      onConfirm: () => deleteGoal(goalId),
+    });
   };
 
   return (
@@ -209,8 +254,12 @@ export default function PlanScreen() {
           glowColor={colors.sky}
           intensity={28}
         >
-          <View className="flex-row items-center justify-between">
-            <View className="items-start">
+          <View
+            pointerEvents="none"
+            className="absolute -left-12 -top-14 h-40 w-40 rounded-full bg-sky-400 opacity-[0.07]"
+          />
+          <View className="flex-row items-center justify-between gap-3">
+            <View className="flex-1 items-start">
               <AppText variant="micro" color={colors.sky}>
                 لوحة التنفيذ
               </AppText>
@@ -219,12 +268,37 @@ export default function PlanScreen() {
                   ? `${doneTasks}/${todayTasks.length} مهمة اليوم`
                   : "يوم بلا مهام؟ لنبنِه"}
               </AppText>
-            </View>
-            <View className="rounded-2xl border border-sky-400/15 bg-sky-400/10 px-3 py-2">
-              <AppText variant="micro" color={colors.sky} style={{ fontSize: 9 }}>
-                {todayAppointments.length} موعد
+              <AppText
+                variant="micro"
+                color={colors.muted}
+                className="mt-1 leading-5"
+                style={{ fontSize: 9 }}
+              >
+                {formatArabicDate(new Date())} · {todayAppointments.length} موعد
               </AppText>
+              <View className="mt-2 flex-row gap-1.5">
+                <View className="rounded-full border border-sky-400/15 bg-sky-400/10 px-2 py-1">
+                  <AppText variant="micro" color={colors.sky} style={{ fontSize: 8 }}>
+                    تركيز اليوم
+                  </AppText>
+                </View>
+                <View className="rounded-full border border-white/[0.06] bg-white/[0.025] px-2 py-1">
+                  <AppText variant="micro" color={colors.muted} style={{ fontSize: 8 }}>
+                    {upcomingDays.filter((day) => day.tasks.length + day.appointments.length > 0).length} أيام قادمة
+                  </AppText>
+                </View>
+              </View>
             </View>
+
+            <ScoreRing
+              score={taskCompletion}
+              size={86}
+              strokeWidth={7}
+              color={colors.sky}
+              secondaryColor={colors.cyan}
+              label="مهام اليوم"
+              compact
+            />
           </View>
 
           <View className="mt-4 flex-row gap-2">
@@ -233,7 +307,7 @@ export default function PlanScreen() {
               accessibilityLabel="إضافة مهمة"
               onPress={() => {
                 setFormDomain("spirituality");
-                setTaskFormVisible(true);
+                openTaskForm(today);
               }}
               className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl py-3"
               style={{ backgroundColor: colors.sky }}
@@ -248,7 +322,7 @@ export default function PlanScreen() {
               accessibilityLabel="إضافة موعد"
               onPress={() => {
                 setFormDomain("relationships");
-                setAppointmentFormVisible(true);
+                openAppointmentForm(today);
               }}
               className="flex-1 flex-row items-center justify-center gap-1.5 rounded-xl border border-sky-400/20 bg-sky-400/10 py-3"
             >
@@ -279,7 +353,7 @@ export default function PlanScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="إضافة موعد"
-                onPress={() => setAppointmentFormVisible(true)}
+                onPress={() => openAppointmentForm(today)}
                 className="h-7 w-7 items-center justify-center rounded-lg bg-sky-400/10"
               >
                 <Plus size={13} color={colors.sky} />
@@ -304,7 +378,7 @@ export default function PlanScreen() {
                 title="لا مواعيد اليوم"
                 body="أضف موعدًا واحدًا محددًا، واترك بقية اليوم مرنًا."
                 actionLabel="أضف موعدًا"
-                onAction={() => setAppointmentFormVisible(true)}
+                onAction={() => openAppointmentForm(today)}
                 accentColor={colors.sky}
               />
             )}
@@ -318,7 +392,7 @@ export default function PlanScreen() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="إضافة مهمة"
-                onPress={() => setTaskFormVisible(true)}
+                onPress={() => openTaskForm(today)}
                 className="h-7 w-7 items-center justify-center rounded-lg bg-emerald-400/10"
               >
                 <Plus size={13} color={colors.emeraldLight} />
@@ -342,7 +416,7 @@ export default function PlanScreen() {
                 title="لا مهام اليوم"
                 body="مهمة واحدة واضحة أفضل من عشرة أفكار مبعثرة."
                 actionLabel="أضف مهمة"
-                onAction={() => setTaskFormVisible(true)}
+                onAction={() => openTaskForm(today)}
                 accentColor={colors.emeraldLight}
               />
             )}
@@ -353,7 +427,7 @@ export default function PlanScreen() {
             subtitle="حتى تعرف أين تقف"
             accentColor={colors.purple}
           >
-            <View className="mt-3 flex-row gap-2">
+            <View className="mt-3 flex-row flex-wrap justify-between gap-y-2">
               <View style={{ width: "48.5%" }}>
                 <StatTile
                   label="مهام مكتملة"
@@ -368,7 +442,113 @@ export default function PlanScreen() {
                   accentColor={colors.sky}
                 />
               </View>
+              <View style={{ width: "48.5%" }}>
+                <StatTile
+                  label="نسبة اليوم"
+                  value={`${taskCompletion}%`}
+                  accentColor={colors.purple}
+                />
+              </View>
+              <View style={{ width: "48.5%" }}>
+                <StatTile
+                  label="قادم في ٧ أيام"
+                  value={`${
+                    upcomingDays.reduce(
+                      (sum, day) => sum + day.tasks.length + day.appointments.length,
+                      0,
+                    )
+                  }`}
+                  accentColor={colors.amber}
+                />
+              </View>
             </View>
+          </PlanSection>
+        </Animated.View>
+      ) : null}
+
+      {tab === "week" ? (
+        <Animated.View entering={FadeInDown.duration(420)}>
+          <PlanSection
+            title="أجندة الأسبوع"
+            subtitle="سبعة أيام في صورة واحدة"
+            accentColor={colors.sky}
+          >
+            <View className="mt-3">
+              <WeekBoard
+                tasks={tasks}
+                appointments={appointments}
+                selectedDate={weekDate}
+                onSelectDate={setWeekDate}
+                accentColor={colors.sky}
+                onAddTask={(date) => {
+                  setFormDomain("spirituality");
+                  openTaskForm(date);
+                }}
+                onAddAppointment={(date) => {
+                  setFormDomain("relationships");
+                  openAppointmentForm(date);
+                }}
+                onToggleTask={toggleTask}
+                onDeleteTask={promptDeleteTask}
+                onDeleteAppointment={promptDeleteAppointment}
+              />
+            </View>
+          </PlanSection>
+
+          <PlanSection
+            title="حِمل الأسبوع"
+            subtitle="أين يتكدس وقتك؟"
+            accentColor={colors.purple}
+          >
+            {weekLoad.length > 0 ? (
+              <View className="mt-3 gap-3">
+                {weekLoad.map(({ domain, count }) => {
+                  const Icon = domain.icon;
+                  return (
+                    <View key={domain.key} className="flex-row items-center gap-2.5">
+                      <View
+                        className="h-8 w-8 items-center justify-center rounded-xl"
+                        style={{ backgroundColor: domain.softColor }}
+                      >
+                        <Icon size={14} color={domain.color} />
+                      </View>
+                      <View className="flex-1">
+                        <View className="flex-row items-center justify-between">
+                          <AppText variant="micro" color={colors.muted} style={{ fontSize: 9.5 }}>
+                            {domain.label}
+                          </AppText>
+                          <AppText variant="micro" color={domain.color} style={{ fontSize: 8.5 }}>
+                            {count} عنصر
+                          </AppText>
+                        </View>
+                        <View className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.05]">
+                          <View
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${Math.round((count / weekLoadMax) * 100)}%`,
+                              backgroundColor: domain.color,
+                            }}
+                          />
+                        </View>
+                      </View>
+                    </View>
+                  );
+                })}
+                <AppText variant="micro" color={colors.faint} className="leading-5" style={{ fontSize: 8.5 }}>
+                  استخدم هذا التوزيع لتقليل التكدس، أو لتخصيص وقت محمي للمساحة
+                  الأكثر احتياجًا.
+                </AppText>
+              </View>
+            ) : (
+              <PlanEmpty
+                icon={CalendarDays}
+                title="أسبوعك مفتوح"
+                body="لا مهام أو مواعيد هذا الأسبوع. ابدأ بعنصر واحد وابنِ إيقاعك."
+                actionLabel="أضف مهمة"
+                onAction={() => openTaskForm(toDateKey(getWeekDates()[0] ?? new Date()))}
+                accentColor={colors.purple}
+              />
+            )}
           </PlanSection>
         </Animated.View>
       ) : null}
@@ -432,7 +612,7 @@ export default function PlanScreen() {
                 title="الأسبوع القادم فارغ"
                 body="احجز موعدًا أو ضع مهمة قادمة حتى لا تفاجئك الأيام."
                 actionLabel="أضف موعدًا"
-                onAction={() => setAppointmentFormVisible(true)}
+                onAction={() => openAppointmentForm(today)}
                 accentColor={colors.sky}
               />
             ) : null}
@@ -547,11 +727,13 @@ export default function PlanScreen() {
         visible={taskFormVisible}
         onClose={() => setTaskFormVisible(false)}
         initialDomain={formDomain}
+        initialDate={formDate}
       />
       <AppointmentForm
         visible={appointmentFormVisible}
         onClose={() => setAppointmentFormVisible(false)}
         initialDomain={formDomain}
+        initialDate={formDate}
       />
       <GoalForm
         visible={goalFormVisible}

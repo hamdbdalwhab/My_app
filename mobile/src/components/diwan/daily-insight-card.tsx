@@ -3,6 +3,7 @@ import { View } from "react-native";
 
 import { DOMAIN_BY_KEY, type DomainKey } from "@/constants/domains";
 import { colors } from "@/constants/theme";
+import { formatPercent } from "@/lib/format";
 import { getBestDomain, getScoreLabel } from "@/lib/scoring";
 import type { DomainScore } from "@/types/life";
 import { AppText } from "@/components/ui/app-text";
@@ -45,7 +46,7 @@ export function DailyInsightCard({ domains }: DailyInsightCardProps) {
       </View>
 
       <AppText variant="body" className="mt-4 leading-7">
-        {`أعلى نبض اليوم في ${bestDomain.label} بنسبة ${best.score}%. اترك أثرًا صغيرًا هناك، ثم عُد إلى بقية حياتك.`}
+        {`أعلى نبض اليوم في ${bestDomain.label} بنسبة ${formatPercent(best.score)}. اترك أثرًا صغيرًا هناك، ثم عُد إلى بقية حياتك.`}
       </AppText>
 
       <View className="mt-4 flex-row items-center justify-between border-t border-white/5 pt-3">

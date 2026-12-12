@@ -73,15 +73,13 @@ export function GoalCard({
             </AppText>
           </View>
           <View className="mt-1.5 flex-row flex-wrap items-center gap-1.5">
-            {linkedPractice ? (
-              <AppText variant="micro" color={colors.muted} style={{ fontSize: 9 }}>
-                مرتبط بـ {linkedPractice}
-              </AppText>
-            ) : (
-              <AppText variant="micro" color={colors.muted} style={{ fontSize: 9 }}>
-                قياس يدوي
-              </AppText>
-            )}
+            <AppText variant="micro" color={colors.muted} style={{ fontSize: 9 }}>
+              {linkedPractice
+                ? `مرتبط بـ ${linkedPractice}`
+                : goal.metric.type === "tasks"
+                  ? "قياس بالمهام"
+                  : "قياس يدوي"}
+            </AppText>
             {goal.targetDate ? (
               <AppText variant="micro" color={colors.faint} style={{ fontSize: 9 }}>
                 · {formatArabicShortDate(fromDateKey(goal.targetDate))}

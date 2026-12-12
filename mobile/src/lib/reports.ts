@@ -1,6 +1,6 @@
 import { getDomainPractices } from "@/constants/practices";
 import type { DomainKey } from "@/constants/domains";
-import { getLastNDays, toDateKey } from "@/lib/date";
+import { addDays, fromDateKey, getLastNDays, toDateKey } from "@/lib/date";
 import {
   calculateDomainDayScore,
   getPracticeEntryKey,
@@ -40,11 +40,15 @@ export type PrayerReport = {
 export type DomainReport = {
   days: ReportDay[];
   averageScore: number;
+  previousAverageScore: number;
+  scoreDelta: number;
   bestScore: number;
+  bestDay: ReportDay | null;
   activeDays: number;
   currentStreak: number;
   bestStreak: number;
   totalEntries: number;
+  weekdayAverages: number[];
   prayer: PrayerReport | null;
   breakdown: PracticeBreakdown[];
 };
@@ -101,9 +105,43 @@ export function buildDomainReport(
 
   const totalScore = days.reduce((sum, day) => sum + day.score, 0);
   const averageScore = Math.round(totalScore / Math.max(1, days.length));
+
+  const previousDates = getLastNDays(addDays(endDate, -periodDays), periodDays);
+  const previousTotal = previousDates.reduce((sum, date) => {
+    return (
+      sum +
+      calculateDomainDayScore(
+        domain,
+        entries,
+        toDateKey(date),
+        manualLogs,
+      ).score
+    );
+  }, 0);
+  const previousAverageScore = Math.round(
+    previousTotal / Math.max(1, previousDates.length),
+  );
+
   const bestScore = days.reduce((best, day) => Math.max(best, day.score), 0);
+  const bestDay =
+    bestScore > 0
+      ? ([...days]
+          .reverse()
+          .find((day) => day.score === bestScore) ?? null)
+      : null;
   const activeDays = days.filter((day) => day.hasEntries).length;
   const streak = getActiveStreak(days);
+
+  const weekdayTotals = Array.from({ length: 7 }, () => 0);
+  const weekdayCounts = Array.from({ length: 7 }, () => 0);
+  for (const day of days) {
+    const weekday = fromDateKey(day.date).getDay();
+    weekdayTotals[weekday] = (weekdayTotals[weekday] ?? 0) + day.score;
+    weekdayCounts[weekday] = (weekdayCounts[weekday] ?? 0) + 1;
+  }
+  const weekdayAverages = weekdayTotals.map((total, index) =>
+    Math.round(total / Math.max(1, weekdayCounts[index] ?? 1)),
+  );
 
   const practices = getDomainPractices(domain);
   const breakdown = practices
@@ -177,7 +215,10 @@ export function buildDomainReport(
   return {
     days,
     averageScore,
+    previousAverageScore,
+    scoreDelta: averageScore - previousAverageScore,
     bestScore,
+    bestDay,
     activeDays,
     currentStreak: streak.current,
     bestStreak: streak.best,
@@ -185,6 +226,7 @@ export function buildDomainReport(
       (sum, day) => sum + (day.hasEntries ? day.completed : 0),
       0,
     ),
+    weekdayAverages,
     prayer,
     breakdown,
   };

@@ -16,6 +16,9 @@ export const DEMO_TODAY: Record<DomainKey, DemoDomain> = {
   work: { score: 92, completed: 5, total: 5 },
   relationships: { score: 68, completed: 3, total: 5 },
   finance: { score: 58, completed: 2, total: 4 },
+  mind: { score: 64, completed: 2, total: 3 },
+  creativity: { score: 57, completed: 2, total: 3 },
+  impact: { score: 49, completed: 1, total: 2 },
 };
 
 const BASE_SCORES: Record<DomainKey, number> = {
@@ -25,6 +28,9 @@ const BASE_SCORES: Record<DomainKey, number> = {
   work: 86,
   relationships: 63,
   finance: 55,
+  mind: 61,
+  creativity: 53,
+  impact: 47,
 };
 
 function hashToUnit(seed: string): number {

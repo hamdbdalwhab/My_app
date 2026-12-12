@@ -88,6 +88,11 @@ export function getLastNDays(endDate: Date, count: number): Date[] {
   );
 }
 
+export function getWeekDates(reference = new Date()): Date[] {
+  const start = startOfWeek(reference);
+  return Array.from({ length: 7 }, (_, index) => addDays(start, index));
+}
+
 export function formatArabicDate(date: Date): string {
   const weekday = ARABIC_WEEKDAYS[date.getDay()] ?? "";
   const month = ARABIC_MONTHS[date.getMonth()] ?? "";

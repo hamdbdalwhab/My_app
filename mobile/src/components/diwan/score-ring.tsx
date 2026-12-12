@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
@@ -21,19 +21,30 @@ type ScoreRingProps = {
   score: number;
   size?: number;
   strokeWidth?: number;
+  color?: string;
+  secondaryColor?: string;
+  label?: string;
+  compact?: boolean;
 };
 
 export function ScoreRing({
   score,
   size = 190,
   strokeWidth = 13,
+  color = colors.emerald,
+  secondaryColor = colors.cyan,
+  label = "درجة الحياة",
+  compact = false,
 }: ScoreRingProps) {
+  const gradientId = `scoreGradient-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const radius = (size - strokeWidth) / 2;
   const center = size / 2;
   const circumference = 2 * Math.PI * radius;
   const dashOffset =
     circumference * (1 - Math.min(Math.max(score, 0), 100) / 100);
   const pulse = useSharedValue(0);
+  const numberSize = Math.max(14, Math.round(size * (compact ? 0.32 : 0.305)));
+  const unitSize = Math.max(9, Math.round(size * 0.085));
 
   useEffect(() => {
     pulse.value = withRepeat(
@@ -51,7 +62,7 @@ export function ScoreRing({
   return (
     <View
       accessible
-      accessibilityLabel={`درجة الحياة ${score} بالمئة`}
+      accessibilityLabel={`${label} ${score} بالمئة`}
       style={{
         width: size,
         height: size,
@@ -62,22 +73,28 @@ export function ScoreRing({
       <Animated.View
         style={[
           styles.glow,
-          { width: size, height: size, borderRadius: size / 2 },
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: color,
+            shadowColor: color,
+          },
           glowStyle,
         ]}
       />
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs>
           <SvgLinearGradient
-            id="scoreGradient"
+            id={gradientId}
             x1="0%"
             y1="0%"
             x2="100%"
             y2="100%"
           >
-            <Stop offset="0%" stopColor={colors.emerald} />
-            <Stop offset="55%" stopColor="#34D399" />
-            <Stop offset="100%" stopColor={colors.cyan} />
+            <Stop offset="0%" stopColor={color} />
+            <Stop offset="55%" stopColor={secondaryColor} />
+            <Stop offset="100%" stopColor={color} />
           </SvgLinearGradient>
         </Defs>
         <Circle
@@ -93,8 +110,8 @@ export function ScoreRing({
           cx={center}
           cy={center}
           r={radius}
-          stroke="rgba(16, 185, 129, 0.16)"
-          strokeWidth={strokeWidth + 9}
+          stroke={`${color}29`}
+          strokeWidth={strokeWidth + (compact ? 5 : 9)}
           fill="transparent"
           strokeLinecap="round"
           strokeDasharray={`${circumference} ${circumference}`}
@@ -105,7 +122,7 @@ export function ScoreRing({
           cx={center}
           cy={center}
           r={radius}
-          stroke="url(#scoreGradient)"
+          stroke={`url(#${gradientId})`}
           strokeWidth={strokeWidth}
           fill="transparent"
           strokeLinecap="round"
@@ -116,24 +133,31 @@ export function ScoreRing({
       </Svg>
 
       <View className="items-center">
-        <View className="flex-row items-end">
+        <View
+          className="flex-row items-end"
+          style={{ direction: "ltr" }}
+        >
           <AppText
             variant="display"
-            color={colors.emeraldLight}
-            style={{ fontSize: 58, lineHeight: 64 }}
+            color={color}
+            style={{ fontSize: numberSize, lineHeight: numberSize + 6 }}
           >
             {Math.round(score)}
           </AppText>
           <AppText
             variant="subtitle"
-            color={colors.emeraldLight}
-            style={{ marginBottom: 9 }}
+            color={color}
+            style={{ fontSize: unitSize + 6, marginBottom: compact ? 4 : 9 }}
           >
             %
           </AppText>
         </View>
-        <AppText variant="micro" color={colors.muted} style={{ marginTop: -4 }}>
-          درجة الحياة
+        <AppText
+          variant="micro"
+          color={colors.muted}
+          style={{ marginTop: compact ? -2 : -4, fontSize: compact ? 7.5 : 10 }}
+        >
+          {label}
         </AppText>
       </View>
     </View>
